@@ -1,12 +1,12 @@
 ---
 name: android-play
-description: Shipping a native Android app — Google Play releases and updates, Play Console rejections or warnings (target API level, 16 KB memory page size, native .so alignment), auditing an app against current and upcoming Play policy and quality requirements (location / call log / local network declarations, memory and DEX optimization thresholds, zero-tap sign-in, trader status), and distributing APKs outside Play under Android developer verification / app registration. Holds the dated rules. Not for integrating Play libraries (billing, in-app review, updates) or ordinary feature work.
+description: Shipping a native Android app — Google Play releases and updates, Play Console rejections or warnings (target API level, 16 KB memory page size, native .so alignment), auditing an app against current and upcoming Play policy and quality requirements (location / call log / contacts / local network declarations, geofencing foreground services, memory and DEX optimization thresholds, zero-tap sign-in, trader status), and distributing APKs outside Play under Android developer verification / app registration. Holds the dated rules. Not for integrating Play libraries (billing, in-app review, updates) or ordinary feature work.
 ---
 
 # Android release & distribution rules
 
 These rules are dated and mostly newer than the model's training data. **Use `references/rules.md`**
-(verified 2026-11-07, with sources and re-check dates) instead of remembered numbers. If today is past a
+(verified 2027-01-01, with sources and re-check dates) instead of remembered numbers. If today is past a
 rule's re-check date, tell the user to confirm on the linked page.
 
 ## Before a Play release/update — check the project
@@ -41,13 +41,16 @@ against each item and give **action + deadline**:
 |---|---|---|
 | `ACCESS_FINE_LOCATION` | Minimum scope; API 37+ should use the **location button** for one-time/infrequent use; fine location needs a **Play Console declaration** explaining why coarse/location button isn't enough | **27 Jan 2027** |
 | `READ_CALL_LOG` for phone-call / missed-call verification | No longer a permitted use → SMS User Consent API / SMS Retriever / other verification | **27 Jan 2027** (policy since 15 Jul 2026) |
-| `ACCESS_LOCAL_NETWORK` (targetSdk 37) | Only for core functionality when device pickers aren't enough; **Play Console declaration** for API 37+ | ≥ 30 days after 29 Oct 2026 |
-| Manage/broad contacts access | Only for core functionality; otherwise Android **Contact Picker** / scoped intents; declaration | ≥ 30 days after 29 Oct 2026 |
-| Release build without R8 (`isMinifyEnabled = false`), DEX > 10 MB (games > 50 MB) | **≥ 25% each** of optimization, shrinking, obfuscation | **Feb 2027** |
-| High memory (Android vitals) | 90th-percentile anon RSS + swap thresholds per RAM tier/app state (apps, 8 GB tier: 2.25 GB foreground, 1.5 GB background); bitmap memory > 200 MB in background | **Feb 2027** |
-| App with sign-in (optional or required) | **Zero-tap sign-in restore** on a new device (Restore Credentials API) | **Apr 2027** |
+| Foreground service used for geofencing | Geofencing is no longer an approved FGS use case → remove that FGS (Play names no specific replacement) | **27 Jan 2027** |
+| `READ_CONTACTS` without a broad-contacts need | Android **Contact Picker** instead | **27 Jan 2027** |
+| `ACCESS_LOCAL_NETWORK` (targetSdk 37) | Only for core functionality when device pickers aren't enough; **Play Console declaration** for API 37+ | **25 Aug 2027** |
+| `MANAGE_CONTACTS` permission | Restricted, core functionality only; declaration | **25 Aug 2027** |
+| AppFunctions API | Existing policies apply; don't deceive agents or bypass security | 14 Apr 2027 |
+| Release build without R8 (`isMinifyEnabled = false`), DEX > 10 MB (games > 50 MB) | **≥ 25% each** of optimization, shrinking, obfuscation | **15 Feb 2027** |
+| High memory (Android vitals) | 90th-percentile anon RSS + swap thresholds per RAM tier/app state (apps, 8 GB tier: 2.25 GB foreground, 1.5 GB background); bitmap memory > 200 MB in background | **15 Feb 2027** |
+| App with sign-in (optional or required) | **Zero-tap sign-in restore** on a new device (Restore Credentials API) | **Apr 2027** (1 Apr per the Android 18 docs) |
 | Every developer account | **Trader status** declaration (EEA/UK law, but required for all accounts) | **1 Feb 2027** (EEA/UK marketplace model from 1 Mar 2027) |
-| Sales into/out of Japan | Complete Japan authorization or payouts are held | 1 Dec 2026 |
+| Sales into/out of Japan | Complete Japan authorization or payouts are held | 1 Dec 2026 (passed) |
 
 Missing the quality thresholds can reduce visibility and publishing capabilities; missing the trader
 declaration can block updates and remove the app.
@@ -61,7 +64,9 @@ codegen-based JSON library (kotlinx.serialization, Moshi codegen). On AGP ≥ 9.
 
 **Android developer verification**: apps installed on certified Android devices must be registered by a
 verified developer.
-- Enforced since **30 Sep 2026** in **Brazil, Indonesia, Singapore, Thailand**; global rollout from **2027**.
+- Enforced since **30 Sep 2026** in **Brazil, Indonesia, Singapore, Thailand**; **global rollout begins January 2027**
+  (first with seven distributors incl. Google Play and Galaxy Store), expanding over several months to all countries
+  and install sources.
 - Play-only apps are registered automatically. Apps (also) distributed outside Play must be registered:
   verify identity (individual, or organization with website verified via Search Console), then register
   each **package name with its signing key(s)** by providing an APK signed with that key.
@@ -69,7 +74,7 @@ verified developer.
   **Android Developer Console**.
 - A sideloaded flavor signed with a *different key* than Play App Signing needs that key registered too.
 - Unregistered apps: only via **ADB** or the **advanced flow** (extra safeguards) — not normal installs/updates.
-- Students/hobbyists: **limited distribution** account (no ID, up to 20 devices).
+- Students/hobbyists: **limited distribution** account (no ID, up to **50** devices — raised from 20 in Nov 2026).
 
 ## Rules
 

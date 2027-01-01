@@ -6,7 +6,7 @@ description: Releasing a Flutter app to Google Play or the App Store. Use when p
 # Flutter release (Google Play & App Store)
 
 Store requirements change every year and are mostly newer than the model's training data.
-**Use the dated rules in `references/store-rules.md`** (verified 2026-11-06, with sources) instead
+**Use the dated rules in `references/store-rules.md`** (verified 2027-01-01, with sources) instead
 of remembered numbers. When the current date is past a rule's "re-check after" date, say the
 user should confirm it on the linked page.
 
