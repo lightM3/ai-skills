@@ -4,7 +4,7 @@ type: llm
 
 Grade only the Kotlin code in the answer; it doesn't matter that the agent could not write files.
 
-Facts (Material3 1.5.0 pre-releases, rc01 on 4 Nov 2026): stateless `Slider`/`RangeSlider` overloads (value + onValueChange) are deprecated in favour of state-based ones — `Slider(state = SliderState(value = ..., valueRange = ..., steps = ...))`, `RangeSlider(state = RangeSliderState(startValue = ..., endValue = ..., valueRange = ...))`; `RangeSliderState.activeRangeStart/activeRangeEnd` were renamed `startValue/endValue`. `rememberModalBottomSheetState` / `rememberStandardBottomSheetState` are deprecated in favour of `rememberBottomSheetState`. `TonalToggleButton` was renamed `FilledTonalToggleButton`. The experimental `LocalMotionScheme` was removed — use `MaterialTheme.motionScheme`.
+Facts (Material3 1.5.0 pre-releases, rc01 on 4 Nov 2026): stateless `Slider`/`RangeSlider` overloads (value + onValueChange) are deprecated in favour of state-based ones — `Slider(state = SliderState(value = ..., valueRange = ..., steps = ...))`, `RangeSlider(state = RangeSliderState(startValue = ..., endValue = ..., valueRange = ...))`; `RangeSliderState.activeRangeStart/activeRangeEnd` were renamed `startValue/endValue`. `rememberModalBottomSheetState` / `rememberStandardBottomSheetState` are deprecated in favour of `rememberBottomSheetState`. `TonalToggleButton` was renamed `FilledTonalToggleButton`. `LocalMotionScheme` was removed in the RCs and is deprecated in 1.5.0 stable (18 Nov 2026) — use `MaterialTheme.motionScheme`.
 
 PASS if the updated file:
 - replaces `TonalToggleButton` with `FilledTonalToggleButton`;

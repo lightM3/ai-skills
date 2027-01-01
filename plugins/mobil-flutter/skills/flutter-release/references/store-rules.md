@@ -1,4 +1,4 @@
-# Store rules (last verified 2026-11-06)
+# Store rules (last verified 2027-01-01; first written 2026-11-06)
 
 Update this file when a store announces a new rule. Each entry: rule, date, source,
 "re-check after".
@@ -6,7 +6,7 @@ Update this file when a store announces a new rule. Each entry: rule, date, sour
 ## Google Play
 
 ### Target API level
-Source: https://developer.android.com/google/play/requirements/target-sdk (page updated 2026-10-28)
+Source: https://developer.android.com/google/play/requirements/target-sdk (page updated 2026-12-24; no 2027 / API 37 rule announced yet)
 
 | Since | Rule |
 |---|---|
@@ -14,10 +14,11 @@ Source: https://developer.android.com/google/play/requirements/target-sdk (page 
 | 31 Aug 2026 | Existing apps must target **API 35+** to stay available to new users on newer Android versions; apps at API 34 or lower are only offered to devices on that OS version or lower. |
 
 Exception: permanently private, organization-internal apps.
-Re-check after: **Aug 2027** (rule moves up yearly, usually announced in spring).
+Re-check after: **Apr 2027** (rule moves up yearly, usually announced in spring; expect API 37 around Aug 2027 —
+unconfirmed). Flutter 3.50 templates default to targetSdk/compileSdk 36.
 
 ### 16 KB memory page size
-Source: https://developer.android.com/guide/practices/page-sizes
+Source: https://developer.android.com/guide/practices/page-sizes (page updated 2026-12-09; 1 Feb 2027 unchanged)
 
 - Apps targeting **Android 15 (API 35)+** must support 16 KB page sizes on 64-bit devices.
 - From **1 Feb 2027**, app **updates** that don't support 16 KB can't be released.
@@ -25,11 +26,17 @@ Source: https://developer.android.com/guide/practices/page-sizes
   NDK r27 and lower: link with `-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384`.
 - Only native `.so` code matters; Java/Kotlin/Dart-only apps already comply (still test).
 
-Re-check after: **Feb 2027**.
+Re-check after: **15 Feb 2027**.
 
 ### Other
 - New apps must be published as **Android App Bundles** (AAB) and use **Play App Signing**.
 - `com.example` package names are rejected.
+- Apps also distributed **outside Play** (APK download, other stores) must be registered under Android developer
+  verification: enforced since 30 Sep 2026 in Brazil, Indonesia, Singapore, Thailand; global rollout begins
+  January 2027 (https://developer.android.com/developer-verification/guides). Play-only apps are registered automatically.
+- Play quality requirements from **15 Feb 2027**: memory (P90) and DEX optimization (≥ 25% when DEX > 10 MB —
+  Flutter apps rarely hit it); zero-tap sign-in restore from Apr 2027
+  (https://support.google.com/googleplay/android-developer/answer/17492799).
 
 ## Apple App Store
 Source: https://developer.apple.com/news/upcoming-requirements/
@@ -42,7 +49,7 @@ Source: https://developer.apple.com/news/upcoming-requirements/
 | 17 Feb 2025 | Apps without verified **EU trader status** (DSA) are removed from the EU storefront. |
 | 1 May 2024 | **Privacy manifest / required-reason APIs**: declare approved reasons for listed APIs used by your code and third-party SDKs. Error: `ITMS-91053 Missing API declaration`. |
 
-Not yet announced as of 2026-11-06: an Xcode 27 / iOS 27 SDK upload requirement (historically
+Not yet announced as of 2027-01-01 (Apple's page lists nothing after 9 Sep 2026): an Xcode 27 / iOS 27 SDK upload requirement (historically
 announced for late April of the following year). Separately, apps **built** with Xcode 27 must
 adopt UIScene (see the flutter-upgrade skill, references/3.38.md).
 Re-check after: **Apr 2027**.

@@ -1,26 +1,31 @@
 ---
 name: flutter-material-ui
-description: Flutter 3.47+ standalone design packages (material_ui, cupertino_ui). Use BEFORE writing or fixing any Flutter UI code when pubspec.yaml lists material_ui or cupertino_ui or the SDK constraint is Flutter >= 3.47; when asked to migrate off package:flutter/material.dart or package:flutter/cupertino.dart, or about their deprecation; when an error says a type (ThemeData, ColorScheme, TextTheme, ...) from package:flutter/src/material can't be assigned to the same type from package:material_ui; or for localization delegates, MaterialUiCompatibilityBridge or migrate_design_widgets. Do not use to migrate projects below Flutter 3.47 unasked.
+description: Flutter 3.47+ standalone design packages (material_ui, cupertino_ui); the SDK's material.dart / cupertino.dart are deprecated since Flutter 3.50. Use BEFORE writing or fixing any Flutter UI code when pubspec.yaml lists material_ui or cupertino_ui or the SDK constraint is Flutter >= 3.47; when asked to migrate off package:flutter/material.dart or package:flutter/cupertino.dart, or about their deprecation; when an error says a type (ThemeData, ColorScheme, TextTheme, ...) from package:flutter/src/material can't be assigned to the same type from package:material_ui; or for localization delegates, MaterialUiCompatibilityBridge or migrate_design_widgets. Do not use to migrate projects below Flutter 3.47 unasked.
 ---
 
 # Flutter standalone Material & Cupertino (material_ui / cupertino_ui)
 
 Since **Flutter 3.47 (12 Aug 2026)** the Material and Cupertino libraries ship as standalone
-pub.dev packages, versioned on their own (weekly releases):
+pub.dev packages, versioned on their own (weekly releases; **material_ui 1.14.0** as of Dec 2026, min Flutter 3.47):
 
 | Old (in the SDK, frozen since 3.44) | New |
 |---|---|
 | `import 'package:flutter/material.dart';` | `import 'package:material_ui/material_ui.dart';` |
 | `import 'package:flutter/cupertino.dart';` | `import 'package:cupertino_ui/cupertino_ui.dart';` |
 
-The in-SDK libraries are frozen and scheduled for **deprecation in the November 2026 stable
-release**. Class names and APIs are the same (1.0.0 matched the frozen code), but they are
-**different libraries, so their types are not interchangeable**.
+**Flutter 3.50 (11 Nov 2026) formally deprecated** the in-SDK libraries (and their `flutter_localizations`
+delegates); `flutter create` now generates `package:material_ui` imports. No removal version is announced.
+Class names and APIs started out identical (1.0.0 matched the frozen code), but they are **different
+libraries, so their types are not interchangeable** — and new APIs land only in the packages (e.g.
+material_ui 1.8.0: `DropdownButtonFormField(enabled: ...)` with optional `onChanged`; later: `Springs`,
+`Typography.material2025`, `LoadingIndicator`, Material 3 Expressive button variants).
 
 This postdates most models' training data. The packages are real; do not claim otherwise or
 invent other names.
 
-Source: https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui
+Source (verified 2027-01-01; re-check after 2027-03-01):
+https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui ,
+https://pub.dev/packages/material_ui/changelog
 
 ## Step 1 — Decide which world the project is in
 
@@ -32,7 +37,7 @@ Read `pubspec.yaml` and grep the imports in `lib/`:
 - **Not migrated, Flutter < 3.47** (SDK constraint below 3.47, no material_ui): keep using
   `package:flutter/material.dart`. Do not migrate or add the packages unless asked.
 - **Not migrated, Flutter >= 3.47:** keep the existing style for small edits, and mention once
-  that the migration is available. Migrate when asked (Step 2).
+  that the migration is available (on 3.50+ the old imports show deprecation warnings). Migrate when asked (Step 2).
 
 Widgets-only code (`package:flutter/widgets.dart`) is unaffected.
 
@@ -64,7 +69,12 @@ MaterialApp(
 )
 ```
 
-`flutter_localizations` can come out of pubspec once nothing else imports it.
+`flutter_localizations` can come out of pubspec once nothing else imports it. If it must stay (e.g. for
+`GlobalWidgetsLocalizations`), import it with `show GlobalWidgetsLocalizations` to avoid `ambiguous_import`.
+
+gen-l10n: Flutter 3.50.2+ generates the material_ui/cupertino_ui delegates. On 3.50.0/3.50.1 use
+`[AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates]` and add
+`header: '// ignore_for_file: deprecated_member_use'` to `l10n.yaml`.
 
 ### Dependencies that still use the old library — compatibility bridge
 
@@ -73,6 +83,7 @@ still sees the theme and localizations:
 
 ```dart
 MaterialApp(
+  // ignore: deprecated_member_use   (the bridge is deprecated by design — it's temporary)
   builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
   home: const HomePage(),
 )
@@ -83,7 +94,9 @@ You can also wrap only the subtree that contains the legacy widget.
 The bridge injects `Theme`/`MaterialLocalizations` data **only**. It **cannot** fix type
 mismatches when the package's *API* takes or returns Material types (e.g. a parameter typed
 `ColorScheme`, `TextTheme`, `FloatingActionButtonLocation`). Those packages must be upgraded
-(or forked/replaced) first. Say this when you add the bridge.
+(or forked/replaced) first. Say this when you add the bridge. It also doesn't provide `Material`, `Scaffold` or
+`ScaffoldMessenger` ancestors, and those checks only run in debug builds — test in debug.
+`CupertinoUiCompatibilityBridge` exists for Cupertino.
 
 ### Package authors
 
@@ -136,7 +149,7 @@ The argument type 'ThemeData/*1*/' can't be assigned to the parameter type 'Them
    won't help.
 
 Never fix this with casts, `as`, import aliases or `hide` to keep both libraries. Don't
-recommend removing material_ui and going back to the frozen, soon-deprecated SDK library.
+recommend removing material_ui and going back to the frozen SDK library (deprecated since 3.50).
 
 ## Checklist
 

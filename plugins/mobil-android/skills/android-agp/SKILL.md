@@ -6,12 +6,12 @@ description: Upgrading or fixing an Android Gradle Plugin (AGP) build — bumpin
 # Android Gradle Plugin upgrades (AGP 9.x)
 
 The current versions are newer than the model's training data. **Use these numbers, not remembered ones**
-(verified 2026-11-07 on developer.android.com/build/releases/gradle-plugin; re-check after 2027-01-31
-and tell the user to confirm if the current date is later):
+(verified 2027-01-01 on developer.android.com/build/releases/gradle-plugin and the 9.5 / 9.6 release notes;
+re-check after 2027-02-28 and tell the user to confirm if the current date is later):
 
 | | Version |
 |---|---|
-| Latest stable AGP | **9.5.0** (Oct 2026); 9.6 is preview |
+| Latest stable AGP | **9.5.3** (9.5.0: Oct 2026; patches 9.5.1–9.5.3 are bug fixes only); 9.6 is **preview** |
 | Gradle for 9.5 | **9.6.0** minimum |
 | JDK | 17 |
 | SDK Build Tools | 36.0.0 |
@@ -19,14 +19,30 @@ and tell the user to confirm if the current date is later):
 | Max compileSdk | 37 (Android 17) |
 | AGP 9.0 (Jan 2026) minimums | Gradle 9.1.0, KGP 2.2.10 (AGP auto-upgrades lower KGP; KSP → 2.2.10-2.0.2) |
 
+Use `9.5.3` when asked for the latest stable AGP (any `9.5.x` patch has the same requirements).
+Don't pick 9.6 unless the user opts into previews.
+
 Not verified here: the AGP 10 release date. Google said the opt-outs below are removed in AGP 10
-("mid-2026" in the 9.0 notes); it had not shipped as of Nov 2026. Don't promise a date.
+("mid-2026" in the 9.0 notes); it had not shipped as of Jan 2027. Don't promise a date.
+
+### AGP 9.6 (preview, not stable yet) — only if the user opts in
+
+From the 9.6 release notes (alpha01–alpha09, page updated 28 Dec 2026):
+- Needs **Gradle 9.9.3** and **SDK Build Tools 37.0.0**; max API 37.
+- Default KGP moves from 2.2.10 to **2.5.0**; KGP **below 2.2.10 now fails** dependency resolution (9.0–9.5
+  auto-upgraded it), even with `android.builtInKotlin=false`.
+- AGP no longer pins KSP to `2.2.10-2.0.2` → upgrade KSP to match your KGP.
+- Gradle 9.9.3 bundles Kotlin 2.4: `buildSrc` / included-build convention plugins that apply
+  `org.jetbrains.kotlin.jvm` need KGP ≥ 2.3.0 (`kotlin-dsl` precompiled script plugins are fine);
+  KGP < 2.3.20 triggers Gradle deprecation warnings (fails with `--warning-mode=fail`).
+- Incubating: pin KGP in `settings.gradle(.kts)` with `android { kotlinGradlePluginVersion = "..." }`
+  (needs the Android settings plugin, ≥ 2.2.10).
 
 ## Workflow
 
 1. Read `settings.gradle(.kts)`, root and module build files, `gradle/libs.versions.toml`,
    `gradle/wrapper/gradle-wrapper.properties`, `gradle.properties`, and any `build-logic`/`buildSrc`.
-2. Bump AGP (catalog `agp = "9.5.0"` or plugin `version "9.5.0"`) and the wrapper
+2. Bump AGP (catalog `agp = "9.5.3"` or plugin `version "9.5.3"`) and the wrapper
    (`distributionUrl=...gradle-9.6.0-bin.zip`).
 3. Apply every applicable step below. Show each changed file in full or as a clear diff.
 4. Tell the user to run `./gradlew help` / a sync and check third-party Gradle plugins for AGP 9 support.
@@ -155,7 +171,7 @@ Read each step you cross. Sources: developer.android.com/build/releases/agp-9-N-
 | 9.2 | Apr 2026 | 9.4.1 | R8: `-keepattributes` **wildcards (`*`, `*Annotation*`, `*Invisible*`) no longer keep `RuntimeInvisibleAnnotations` / `RuntimeInvisibleParameterAnnotations` / `RuntimeInvisibleTypeAnnotations`** → name them explicitly if CLASS-retention annotations must survive. Negated member names in rules (`!*ForTesting(...)`). Experimental unified test/coverage reports (`android.experimental.reportAggregationSupport=true`). Compose 1.12 requires ≥ 9.2. |
 | 9.3 | Jul 2026 | 9.5.0 | New **`optimization` DSL** per build type (below); keep rules in `src/<variant>/keepRules/*.keep` (also works with the legacy DSL, and as KMP consumer rules); `./gradlew :app:analyzeReleaseR8Config` (R8 Configuration Analyzer). |
 | 9.4 | Sep 2026 | 9.6.0 | **Per-module new-DSL opt-out**: `android.newDsl.optOut=:legacy-module` in gradle.properties (AGP 10 makes the new Variant API mandatory). Dynamic-feature flavor-dimension parity warnings; `android.enforceDynamicFeatureVariantMatching=true` makes them errors (default in AGP 10). |
-| 9.5 | Oct 2026 | 9.6.0 | Experimental backup/restore test suites (`testOptions.backupTests`, `android.experimental.testSuiteSupport=true` + `android.experimental.enableBackupTest=true`). Fix: `optimization { enable = true }` now sets `isMinifyEnabled` on the variant. No breaking changes listed. |
+| 9.5 | Oct 2026 (9.5.3 latest patch) | 9.6.0 | Experimental backup/restore test suites (`testOptions.backupTests`, `android.experimental.testSuiteSupport=true` + `android.experimental.enableBackupTest=true`). Fix: `optimization { enable = true }` now sets `isMinifyEnabled` on the variant. No breaking changes listed. Adds the `MissingExplicitUriGrant` lint check (Android 18 implicit URI grant change). |
 
 ### Release shrinking on AGP ≥ 9.3
 

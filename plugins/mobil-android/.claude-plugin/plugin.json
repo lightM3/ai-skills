@@ -1,7 +1,7 @@
 {
   "name": "mobil-android",
-  "version": "0.3.0",
-  "description": "Native Android skills that keep Claude on current toolchains and rules: AGP 9.x upgrades (built-in Kotlin, new DSL), Android 15-17 (API 35-37) behavior changes, Google Play and developer-verification rules, Jetpack Compose upgrades, Room 2 to Room 3 migration.",
+  "version": "0.4.0",
+  "description": "Native Android skills that keep Claude on current toolchains and rules: AGP 9.x upgrades (built-in Kotlin, new DSL), Android 15-17 (API 35-37) behavior changes plus the Android 18 (API 38) beta, Google Play and developer-verification rules, Jetpack Compose upgrades, Room 2 to Room 3 migration.",
   "author": {
     "name": "lightM3",
     "url": "https://github.com/lightM3"
@@ -14,7 +14,9 @@
     "agp9",
     "android",
     "android-17",
+    "android-18",
     "api-37",
+    "api-38",
     "built-in-kotlin",
     "compose-bom",
     "database",

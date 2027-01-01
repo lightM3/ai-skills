@@ -8,7 +8,7 @@ description: Flutter GenUI (package:genui, A2UI protocol) — AI-generated Flutt
 `package:genui` (publisher labs.flutter.dev, **0.10.4 as of Sep 2026**, still 0.x and breaking
 often) lets an LLM build UI from a **catalog** of Flutter widgets using the **A2UI** protocol.
 API docs: https://pub.dev/documentation/genui/latest/genui/ · changelog:
-https://pub.dev/packages/genui/changelog
+https://pub.dev/packages/genui/changelog (now marked discontinued on pub.dev — see "Package status" at the end)
 
 **Check `pubspec.yaml` first.** This file describes **0.10.x**. If the project pins an older
 version, either upgrade it (see the rename table) or say the code targets an old API.
@@ -202,3 +202,17 @@ final Catalog assistantCatalog =
   to the API docs above.
 - Keep LLM transport in `onSend`; don't parse A2UI JSON by hand or build widgets from raw JSON.
 - Dispose conversation, adapter, controller and the events subscription.
+
+## Package status (verified 2027-01-01, re-check after 2027-02-01)
+
+pub.dev marks `package:genui` (last release 0.10.4) as *discontinued and replaced by `a2ui_flutter`*
+(same publisher, labs.flutter.dev; latest seen 0.8.0 in late 2026, built on `a2ui_core` +
+`json_schema_builder`). No migration guide was found on pub.dev, and the `a2ui_flutter` API is **not
+verified here**.
+
+- A project that depends on genui (any 0.x): do the requested work with the 0.10 API above, fully and
+  without hedging on it. Mention the discontinuation **once, in one line at the end** — don't switch
+  packages, and don't make the port conditional on it.
+- Only when the user asks which package to use for a *new* project, or asks about the replacement:
+  say genui is discontinued, name `a2ui_flutter`, and point to https://pub.dev/packages/a2ui_flutter
+  instead of guessing its class names.

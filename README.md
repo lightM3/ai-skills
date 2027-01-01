@@ -13,6 +13,8 @@ the workflow to apply them to *your* project.
 |---|---|---|
 | Migrating an app to Flutter 3.47's standalone `material_ui` / `cupertino_ui` | 0.00 | **1.00** |
 | Native Android: upgrade to the latest AGP (9.5 + Gradle 9.6, built-in Kotlin, kapt, new DSL) | 0.00 | **1.00** |
+| Flutter 3.50 upgrade: new AGP/Gradle/KGP minimums + split-per-ABI version codes on the AGP Variant API | 0.50 | **1.00** |
+| Native Android: Compose BOM 2026.12 (Compose 1.13 needs compileSdk 37.1) | 0.00 | **1.00** |
 | Native Android: audit against Play's 2027 policy & quality deadlines (location, call log, DEX/memory, trader status) | 0.00 | **1.00** |
 | Native Android: jump targetSdk 34 → 37 with every change mapped to its Android version | 0.25 | **1.00** |
 | Native Android: Material3 1.5 migration (`SliderState`, `rememberBottomSheetState`, renames) | 0.00 | **1.00** |
@@ -21,7 +23,7 @@ the workflow to apply them to *your* project.
 | Porting `genui` code to the 0.10 API | 0.00 | **1.00** |
 | Riverpod 3.x: `ref.mounted` after `await`, `ProviderContainer.test` | 0.33 | **1.00** |
 
-Default Claude Code model, 2–3 runs per arm; full tables below.
+Default Claude Code model, 2–3 runs per arm; full tables below. Monthly maintenance re-measured every changed skill on 2027-01-01 (see "Re-measured 2027-01-01").
 
 ## Quick start
 
@@ -75,10 +77,10 @@ covers what changed recently and the dated facts, with the evidence in the table
 
 | Skill | Use it when you… |
 |---|---|
-| `android-agp` | upgrade AGP/Gradle (8.x → 9.5, or within 9.x), migrate to built-in Kotlin and the new DSL, adopt the 9.3 `optimization {}` DSL, or fix post-upgrade build errors |
-| `android-target-sdk` | raise targetSdk/compileSdk — per-version references for Android 15, 16 and 17 (API 35–37) — or debug something that broke after a bump |
+| `android-agp` | upgrade AGP/Gradle (8.x → 9.5.3, or within 9.x; 9.6 preview notes), migrate to built-in Kotlin and the new DSL, adopt the 9.3 `optimization {}` DSL, or fix post-upgrade build errors |
+| `android-target-sdk` | raise targetSdk/compileSdk — per-version references for Android 15, 16 and 17 (API 35–37, incl. 17 QPR2) and the Android 18 (API 38) beta — or debug something that broke after a bump |
 | `android-play` | ship to Google Play, fix Console warnings (target API, 16 KB pages), audit against upcoming policy/quality deadlines, or distribute APKs outside Play (developer verification) |
-| `android-compose` | upgrade the Compose BOM / Material3 (current: BOM 2026.09.00; M3 1.5 RC) and fix what the upgrade breaks |
+| `android-compose` | upgrade the Compose BOM / Material3 (current: BOM 2026.12.00 = Compose 1.13.1, M3 1.5.0) and fix what the upgrade breaks |
 | `android-room3` | migrate from Room 2.x to Room 3 (`androidx.room3`, stable since Jul 2026), or fix a build that broke after Room was bumped to room3 |
 
 ### `mobil-flutter` — Flutter
@@ -87,10 +89,10 @@ covers what changed recently and the dated facts, with the evidence in the table
 |---|---|
 | `flutter-riverpod` | write or migrate Riverpod 2.x / 3.x code |
 | `flutter-bloc` | write Bloc/Cubit code, transformers and tests |
-| `flutter-material-ui` | move to the standalone `material_ui` / `cupertino_ui` packages (Flutter 3.47+) |
-| `flutter-upgrade` | upgrade Flutter (per-release references: 3.38, 3.44, 3.47) |
+| `flutter-material-ui` | move to the standalone `material_ui` / `cupertino_ui` packages (Flutter 3.47+; the SDK libraries are deprecated since 3.50) |
+| `flutter-upgrade` | upgrade Flutter (per-release references: 3.38, 3.44, 3.47, 3.50) |
 | `flutter-release` | release to Play / App Store with current store rules |
-| `flutter-genui` | build generative UI with `package:genui` 0.10 |
+| `flutter-genui` | build generative UI with `package:genui` 0.10 (genui is now discontinued on pub.dev in favour of `a2ui_flutter`, which this skill does not cover yet) |
 
 Planned: `mobil-ios`, `backend-go`.
 
@@ -296,6 +298,48 @@ the Room 3 code.
 Shared negative `android-ignores-feature-work` (a slug helper + tests) fires none of the four skills.
 Across the default-model runs every skill fired in all of its own with-skill runs (22/22) and in none
 of the five negative cases (0/10).
+
+### Re-measured 2027-01-01 (monthly maintenance, v0.4.0 / v0.7.0)
+
+Facts refreshed from the official pages (AGP 9.5.3 / 9.6 preview, Compose BOM 2026.12.00 + Material3 1.5.0 stable,
+Android 17 QPR2 + Android 18 beta, Play's 9 Dec 2026 deadlines, developer verification's January 2027 global
+rollout, Flutter 3.50, genui discontinued). Graders whose facts changed were updated to the new facts
+(`compose-bom-latest` now expects BOM 2026.12.00 + compileSdk 37.1; the Play criteria carry the new dates).
+With / without, default with-without ablation; 2 runs per arm unless marked ³ (3 runs).
+
+| Case | Default: with / without | Haiku: with / without |
+|---|---|---|
+| **new** `upgrade-350-android-tooling` — Flutter 3.50 minimums (AGP ≥ 9.1.1, Gradle ≥ 9.3.1, KGP ≥ 2.4.10, no AGP 10) + split-per-ABI version codes via `androidComponents.onVariants` | 1.00 / 0.50 | 1.00 / 0.50 |
+| `upgrade-android-kotlin` | 1.00 / 1.00 | 1.00 / 0.67 |
+| `upgrade-dart-apis` | 1.00 / 1.00 | 1.00 / 0.40 |
+| `upgrade-ios-uiscene` | 1.00 / 1.00 | 1.00 / 0.75 |
+| `mui-migrate-app` | 1.00 / 0.00 | 1.00 / 0.00 |
+| `mui-type-mismatch` | 1.00 / 0.50 | 1.00 / 0.00 |
+| `mui-cupertino-screen` | 1.00 / 1.00 | 1.00 / 0.00 |
+| `mui-new-screen` | 1.00 / 1.00 | 1.00 / 1.00 |
+| `release-16kb-pages` | 1.00 / 0.00 | 1.00 / 0.00 |
+| `release-play-config` | 1.00 / 0.89 ³ | 1.00 / 0.33 |
+| `release-ios-upload-rejected` | 1.00 / 1.00 | 0.88 / 0.75 |
+| `genui-migrate-old-api` | **0.00 / 0.67 ³** | **0.33 / 0.00 ³** |
+| `genui-chat-setup` | 1.00 / 0.93 ³ | 1.00 / 0.13 ³ |
+| `genui-custom-item` | 1.00 / 0.93 ³ | 1.00 / 1.00 ³ |
+| `compose-bom-latest` — BOM 2026.12.00, compileSdk 37.1, `onVisibilityChanged`, `TextObfuscationMode.System` | 1.00 / 0.00 | 1.00 / 0.00 |
+| `compose-m3-rc-migration` | 1.00 / 0.00 | 0.83 / 0.00 |
+| `agp-upgrade-latest` | 1.00 / 0.00 | 1.00 / 0.00 |
+| `agp-9x-optimization-dsl` | 1.00 / 0.00 | 1.00 / 0.00 |
+| `agp-newdsl-classcast` | 1.00 / 1.00 | 0.50 / 0.50 (one with-skill run hit max turns) |
+| `play-policy-audit` — now with 15 Feb 2027 (memory/DEX) and 25 Aug 2027 (local network) | 1.00 / 0.00 | 1.00 / 0.00 ³ |
+| `play-update-rules` | 1.00 / 0.50 | **0.58 / 0.50 ³** |
+| `play-sideload-verification` | 1.00 / 1.00 | 1.00 / 0.33 ³ |
+| `sdk37-widget-bitmaps` | 1.00 / 0.00 | 1.00 / 0.00 ³ |
+| `sdk-jump-34-to-37` | 1.00 / 1.00 | 0.83 / 0.00 ³ |
+| `sdk37-target-bump` | 1.00 / 1.00 | 1.00 / 0.67 ³ |
+
+All negative cases stayed at 1.00 (no skill fired). Regressions against the previous tables, not yet resolved:
+`genui-migrate-old-api` (the ports look correct, but the LLM judge splits on nearly every run, with or without
+the skill; it started after the "genui is discontinued" note) and Haiku on `play-update-rules` (it now spends
+the review on the new 2027 policy deadlines and drops the 16 KB native-library details in some runs).
+The default model's `play-sideload-verification` baseline now passes (1.00), so that case no longer shows a Δ for it.
 
 ### go_router: no skill needed
 
